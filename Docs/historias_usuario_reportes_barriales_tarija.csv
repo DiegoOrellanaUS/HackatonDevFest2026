@@ -1,0 +1,43 @@
+﻿"ID","Etapa","Épica / Módulo","Rol","Historia de Usuario (Como / Quiero / Para)","Criterios de Aceptación","Prioridad","Estimación (Pts)","Estado","Dependencias","Notas Técnicas"
+"HU-01","Etapa 1: Barrio y Reportes","Gestión de Roles y Barrios","Administrador del Sistema","Como Administrador, quiero registrar los barrios de la ciudad de Tarija con sus polígonos geográficos y generar códigos únicos de invitación para presidentes de barrio, para habilitar la gobernanza descentralizada.","1. Permite crear barrios con nombre, distrito y delimitación en mapa.
+2. Genera un código alfanumérico único de un solo uso por presidente.
+3. Permite revocar o regenerar códigos.","Alta","5.0","Pendiente","-","PostGIS / GeoJSON para polígonos de Tarija"
+"HU-02","Etapa 1: Barrio y Reportes","Autenticación y Registro","Presidente de Barrio","Como Presidente de Barrio, quiero registrarme mediante un formulario ingresando el código único proporcionado, para obtener una cuenta con rol de Presidente vinculada a mi barrio.","1. Valida que el código exista, esté activo y pertenezca a un barrio.
+2. Asigna automáticamente el rol 'Presidente de Barrio' y vincula el ID del barrio.
+3. Invalida el código tras el registro exitoso.","Alta","5.0","Pendiente","HU-01","RBAC con validación de token/código"
+"HU-03","Etapa 1: Barrio y Reportes","Autenticación y Registro","Vecino / Ciudadano","Como Vecino, quiero registrarme en la plataforma seleccionando el barrio donde vivo, para solicitar mi membresía y poder emitir reportes.","1. Formulario con datos personales, dirección y selección de barrio.
+2. La cuenta queda en estado 'Pendiente de Aprobación'.
+3. No permite crear reportes hasta ser aprobado.","Alta","3.0","Pendiente","HU-01","Estado inicial: PENDING_APPROVAL"
+"HU-04","Etapa 1: Barrio y Reportes","Aprobación Vecinal","Presidente de Barrio","Como Presidente de Barrio, quiero visualizar la lista de vecinos que solicitaron unirse a mi barrio y aprobar o rechazar su registro, para garantizar que solo habitantes reales reporten.","1. Lista filtrada únicamente por el barrio del presidente.
+2. Botones de 'Aprobar' y 'Rechazar' con motivo opcional.
+3. Notifica al vecino el cambio de estado.","Alta","5.0","Pendiente","HU-02, HU-03","Filtro estricto por barrio_id"
+"HU-05","Etapa 1: Barrio y Reportes","Mapa Interactivo y Reportes","Vecino Aprobado","Como Vecino aprobado, quiero hacer clic en una ubicación exacta dentro del mapa de Tarija para que se despliegue un formulario de reporte ciudadano, para informar problemas de infraestructura o servicios.","1. Mapa centrado en Tarija (lat -21.5355, lon -64.7296).
+2. Al seleccionar punto, abre modal/formulario con: categoría, título, descripción, evidencia fotográfica y coordenadas.
+3. Valida que el punto esté dentro del barrio o ciudad.","Alta","8.0","Pendiente","HU-04","Leaflet / Mapbox + captura Lat/Lng"
+"HU-06","Etapa 1: Barrio y Reportes","Visualización Geoespacial","Ciudadano / Público","Como Usuario del sistema, quiero ver todos los reportes en el mapa de Tarija representados como puntos con colores según su estado (ej. Rojo: Pendiente, Amarillo: En Revisión/Proceso, Verde: Resuelto), para conocer la situación actual de los barrios.","1. Marcadores diferenciados por código de color según estado.
+2. Leyenda visible en el mapa.
+3. Al hacer clic en un punto muestra resumen del reporte y estado actual.
+4. Filtros por barrio, categoría y estado.","Alta","5.0","Pendiente","HU-05","Clustering de marcadores para rendimiento"
+"HU-07","Etapa 1: Barrio y Reportes","Validación Barrial","Presidente de Barrio","Como Presidente de Barrio, quiero revisar los reportes creados en mi barrio y validarlos o marcarlos como duplicados, para dar respaldo vecinal antes de que pasen a la Alcaldía.","1. Vista de reportes del barrio.
+2. Opción de 'Avalar reporte' (aumenta prioridad) o 'Marcar como duplicado/inválido'.
+3. Actualiza el estado y color en el mapa.","Media","5.0","Pendiente","HU-05","Historial de cambios de estado"
+"HU-08","Etapa 2: Alcaldía y POA","Recolección Municipal","Técnico / Planificador Alcaldía","Como Técnico de la Alcaldía, quiero visualizar y recolectar los reportes barriales consolidados por distrito, barrio y categoría, para evaluar las demandas ciudadanas de Tarija.","1. Bandeja centralizada de reportes avalados y pendientes.
+2. Filtros por distrito, barrio, urgencia y fecha.
+3. Posibilidad de agrupar múltiples reportes en una misma necesidad.","Alta","5.0","Pendiente","HU-06, HU-07","Dashboard analítico municipal"
+"HU-09","Etapa 2: Alcaldía y POA","Planificación POA y Presupuesto","Planificador POA (Alcaldía)","Como Planificador de la Alcaldía, quiero definir un Plan Operativo Anual (POA) asignando techos presupuestarios basados en los reportes recolectados, para planificar la inversión pública municipal.","1. Permite crear registros de POA por gestión anual.
+2. Vincula reportes barriales a partidas presupuestarias.
+3. Calcula el monto total comprometido vs. disponible.","Alta","8.0","Pendiente","HU-08","Validación de montos en Bolivianos (Bs.)"
+"HU-10","Etapa 2: Alcaldía y POA","Catálogo de Contrataciones","Administrador / Adquisiciones Alcaldía","Como Encargado de Adquisiciones, quiero crear y configurar los tipos de contratación (ej. Contratación Menor, ANPE, Licitación Pública, Administración Directa) con sus requisitos y plazos estándar, para estandarizar los procesos.","1. CRUD completo de Tipos de Contratación.
+2. Campos: nombre, código, rango de monto mínimo/máximo, días estimados de trámite y documentos requeridos.","Media","3.0","Pendiente","-","Alineado a normativa NB-SABS Bolivia"
+"HU-11","Etapa 2: Alcaldía y POA","Solicitudes de Contratación","Técnico / Adquisiciones Alcaldía","Como Técnico de la Alcaldía, quiero iniciar una solicitud de contratación seleccionando uno de los tipos configurados y asociándola al presupuesto POA, para gestionar la ejecución de la obra o servicio.","1. Selecciona tipo de contratación desde el catálogo.
+2. Valida que el monto encaje en el rango del tipo elegido.
+3. Genera código de trámite de contratación y estado 'Iniciada'.","Alta","5.0","Pendiente","HU-09, HU-10","Flujo de estados de contratación"
+"HU-12","Etapa 2: Alcaldía y POA","Formulación de Proyectos","Jefe de Proyecto (Alcaldía)","Como Jefe de Proyecto, quiero crear un proyecto municipal integrando el/los reporte(s) barrial(es), el presupuesto POA asignado y la solicitud de contratación, para consolidar la intervención.","1. Formulario integral que vincula: Reporte(s) + Partida POA + Solicitud de Contratación.
+2. Define responsable técnico, alcance y ubicación georreferenciada.
+3. Guarda en estado 'En Formulación'.","Alta","8.0","Pendiente","HU-08, HU-09, HU-11","Relación N:M entre reportes y proyecto"
+"HU-13","Etapa 2: Alcaldía y POA","Aprobación de Proyectos","Director / Autoridad Municipal","Como Autoridad Municipal, quiero revisar el expediente digital del proyecto (reportes, presupuesto y contratación) y aprobarlo formalmente, para autorizar su ejecución y generar su cronograma.","1. Vista consolidada de validación.
+2. Botón 'Aprobar Proyecto' (requiere presupuesto y contratación vinculados).
+3. Al aprobar, cambia estado de reportes vinculados a 'Proyecto Aprobado' (actualiza color en mapa).","Alta","5.0","Pendiente","HU-12","Dispara evento de creación de cronograma"
+"HU-14","Etapa 2: Alcaldía y POA","Cronograma y Vista Calendario","Jefe de Proyecto / Vecinos","Como Jefe de Proyecto, quiero definir las fases e hitos del proyecto aprobado y visualizar el cronograma en formato de calendario interactivo, para dar seguimiento a los plazos de ejecución.","1. Permite agregar tareas/hitos con fecha inicio, fecha fin y responsable.
+2. Vista de calendario mensual, semanal y línea de tiempo.
+3. Al marcar el proyecto como 'Concluido', actualiza el reporte en el mapa a verde ('Resuelto').","Alta","8.0","Pendiente","HU-13","FullCalendar / vista mensual y Gantt"

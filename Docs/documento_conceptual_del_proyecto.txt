@@ -1,0 +1,63 @@
+================================================================================
+PROYECTO: SISTEMA INTEGRAL DE REPORTES BARRIALES Y GESTIÓN DE POA - TARIJA
+================================================================================
+
+1. DESCRIPCIÓN GENERAL
+El proyecto consiste en una plataforma web/móvil geolocalizada diseñada para la ciudad de Tarija, que conecta directamente a los vecinos y juntas vecinales con el Gobierno Autónomo Municipal (Alcaldía). El sistema digitaliza el ciclo de vida de una necesidad barrial: desde que el vecino reporta un problema en el mapa, pasando por la validación de su presidente de barrio, hasta que la Alcaldía lo incorpora en el Plan Operativo Anual (POA), gestiona su contratación y ejecuta el proyecto bajo un cronograma visible.
+
+--------------------------------------------------------------------------------
+2. OBJETIVO GENERAL
+Optimizar la recolección de demandas ciudadanas en los barrios de Tarija y transparentar la planificación presupuestaria (POA), contratación y ejecución de obras municipales mediante un sistema basado en geolocalización.
+
+--------------------------------------------------------------------------------
+3. ESTRUCTURA POR ETAPAS
+
+--- ETAPA 1: PARTICIPACIÓN CIUDADANA Y CONTROL VECINAL ---
+En esta fase el foco está en el territorio, la validación comunitaria y la visibilidad del problema.
+
+* Gestión de Roles y Seguridad Vecinal:
+  - Presidente de Barrio: Cuenta con un formulario de registro especial que exige un "Código de Autorización" (generado previamente por el sistema/administrador para cada junta vecinal). Esto garantiza que solo el representante legítimo administre su barrio.
+  - Vecino: Se registra indicando a qué barrio pertenece. Su cuenta queda en espera hasta que el Presidente de su barrio verifique que vive ahí y apruebe su solicitud.
+
+* Geolocalización y Reporte:
+  - El sistema muestra un mapa interactivo de la ciudad de Tarija.
+  - Un vecino aprobado hace clic en el punto exacto donde ocurre el problema (ej. bache, falta de luminaria, microbasural, alcantarilla tapada).
+  - Automáticamente se despliega un formulario para describir el incidente, categorizarlo y adjuntar evidencia fotográfica.
+
+* Visualización por Estados (Semáforo en el Mapa):
+  - Todos los reportes aparecen como marcadores (pines) en el mapa de Tarija.
+  - El color del pin cambia dinámicamente según el avance del trámite:
+    [ROJO]     -> Reportado (Recién creado por el vecino).
+    [AMARILLO] -> En Evaluación / Incluido en POA (Tomado por la Alcaldía).
+    [AZUL]     -> En Ejecución (Proyecto aprobado y con cronograma activo).
+    [VERDE]    -> Resuelto / Concluido.
+
+--- ETAPA 2: GESTIÓN MUNICIPAL, POA Y CONTRATACIONES (SISTEMA ALCALDÍA) ---
+En esta fase, la información recolectada en el mapa sirve como insumo técnico para la toma de decisiones financieras y operativas del municipio.
+
+* Recolección y Planificación POA:
+  - Los técnicos de la Alcaldía visualizan los reportes acumulados por barrios y distritos.
+  - Con base en la demanda real, formulan el presupuesto dentro del POA, asignando partidas económicas para resolver uno o varios reportes agrupados.
+
+* Parametrización de Contrataciones:
+  - El sistema permite crear y configurar los distintos "Tipos de Contratación" vigentes según normativa (ej. Contratación Menor, ANPE, Licitación Pública, Administración Directa).
+
+* Formulación y Aprobación de Proyectos:
+  - Para atender los reportes, se crea un "Proyecto" en el sistema.
+  - El proyecto unifica tres elementos clave: 
+    1) El/los reporte(s) barrial(es) que va a solucionar.
+    2) El presupuesto asignado desde el POA.
+    3) El tipo de contratación seleccionado.
+  - Una vez estructurado, pasa a flujo de aprobación por las autoridades correspondientes.
+
+* Cronograma y Calendario de Ejecución:
+  - Al aprobarse el proyecto, se habilita la creación de su cronograma de trabajo (fechas de inicio, hitos de avance y fecha de entrega).
+  - Este cronograma se visualiza en un módulo tipo Calendario, permitiendo a los funcionarios (y opcionalmente a los vecinos) hacer seguimiento al cumplimiento de plazos.
+
+--------------------------------------------------------------------------------
+4. REQUERIMIENTOS TÉCNICOS SUGERIDOS (ARQUITECTURA BASE)
+* Mapas y Geolocalización: Leaflet.js (con OpenStreetMap) o Google Maps API, delimitando los polígonos de los barrios de Tarija.
+* Frontend: React, Vue o Angular (con librerías como FullCalendar para la vista de cronogramas en la Etapa 2).
+* Backend: Node.js, Python (Django/FastAPI) o Laravel.
+* Base de Datos: PostgreSQL con extensión PostGIS (ideal para consultas espaciales y validar si un punto cae dentro del polígono de un barrio específico).
+================================================================================

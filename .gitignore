@@ -1,0 +1,38 @@
+# ===== General =====
+.vs/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+
+# ===== Backend (.NET) =====
+Backend/**/bin/
+Backend/**/obj/
+Backend/**/Debug/
+Backend/**/Release/
+Backend/**/publish/
+Backend/**/*.user
+Backend/**/*.suo
+Backend/**/*.userprefs
+Backend/**/TestResults/
+Backend/**/appsettings.Development.json
+Backend/**/appsettings.Local.json
+Backend/**/*.db
+Backend/**/*.db-shm
+Backend/**/*.db-wal
+
+# ===== Frontend (React + Vite) =====
+Frontend/reportes-barriales/node_modules/
+Frontend/reportes-barriales/dist/
+Frontend/reportes-barriales/dist-ssr/
+Frontend/reportes-barriales/coverage/
+Frontend/reportes-barriales/*.local
+
+# ===== Variables de entorno (ambos) =====
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
