@@ -68,6 +68,15 @@ CREATE TABLE codigo_presidente (
     fecha_expiracion TIMESTAMP NOT NULL
 );
 
+CREATE TABLE codigo_acceso (
+    codigo_acceso_id SERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(50) NOT NULL UNIQUE,
+    rol_id INTEGER NOT NULL REFERENCES rol(rol_id) ON DELETE RESTRICT,
+    usado BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha_expiracion TIMESTAMP NOT NULL,
+    usuario_id INTEGER REFERENCES usuario(usuario_id) ON DELETE SET NULL
+);
+
 CREATE TABLE categoria_reporte (
     categoria_id SERIAL PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL UNIQUE
@@ -224,6 +233,20 @@ CREATE TABLE reporte_historial_estado (
     PRIMARY KEY (reporte_id, estado_reporte_id, fecha_cambio)
 );
 
+-- Ofertas de vecinos para reparar reportes; el CV se guarda fuera del directorio público.
+CREATE TABLE licitacion (
+    licitacion_id SERIAL PRIMARY KEY,
+    reporte_id INTEGER NOT NULL REFERENCES reporte(reporte_id) ON DELETE CASCADE,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(usuario_id) ON DELETE RESTRICT,
+    presupuesto NUMERIC(14,2) NOT NULL CHECK (presupuesto > 0),
+    cv_archivo VARCHAR(200) NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE' CHECK (estado IN ('PENDIENTE', 'APROBADA', 'RECHAZADA', 'COMPLETADA')),
+    fecha_creacion TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_decision TIMESTAMP WITHOUT TIME ZONE,
+    UNIQUE (reporte_id, usuario_id)
+);
+CREATE UNIQUE INDEX ux_licitacion_reporte_aprobada ON licitacion (reporte_id) WHERE estado = 'APROBADA';
+
 CREATE TABLE reporte_evidencia (
     reporte_id INTEGER NOT NULL REFERENCES reporte(reporte_id) ON DELETE CASCADE,
     evidencia_id INTEGER NOT NULL REFERENCES evidencia(evidencia_id) ON DELETE CASCADE,
@@ -299,7 +322,9 @@ INSERT INTO estado_reporte (nombre, color_hex) VALUES
     ('AVALADO_BARRIO', '#F97316'),     -- Naranja
     ('EN_REVISION_POA', '#EAB308'),    -- Amarillo
     ('PROYECTO_APROBADO', '#3B82F6'),  -- Azul
-    ('RESUELTO', '#22C55E');           -- Verde
+    ('RESUELTO', '#22C55E'),           -- Verde
+    ('RECHAZADO', '#9F1239'),
+    ('VERIFICADO_ALCALDIA', '#0F766E');
 
 INSERT INTO categoria_reporte (nombre) VALUES
     ('Bacheo y Vialidad'),
@@ -308,3 +333,24 @@ INSERT INTO categoria_reporte (nombre) VALUES
     ('Áreas Verdes y Parques'),
     ('Recojo de Basura y Limpieza'),
     ('Seguridad Ciudadana');
+
+-- Zona piloto sin polígono oficial: se permite ubicar reportes hasta cargar límites validados.
+INSERT INTO distrito (nombre) VALUES ('Distrito urbano de Tarija');
+INSERT INTO barrio (nombre, poligono_geojson) VALUES ('Área piloto de Tarija', NULL);
+INSERT INTO distrito_barrio (distrito_id, barrio_id)
+SELECT d.distrito_id, b.barrio_id
+FROM distrito d CROSS JOIN barrio b
+WHERE d.nombre = 'Distrito urbano de Tarija'
+  AND b.nombre = 'Área piloto de Tarija';
+
+-- Invitación inicial de un solo uso para registrar al primer presidente de la zona piloto.
+INSERT INTO codigo_presidente (codigo_id, codigo_unico, usado, fecha_expiracion)
+VALUES (1, 'admin', FALSE, '2099-12-31 23:59:59');
+INSERT INTO barrio_codigo_presidente (barrio_id, codigo_id, usuario_presidente_id)
+VALUES (1, 1, NULL);
+SELECT setval(pg_get_serial_sequence('codigo_presidente', 'codigo_id'), 2, FALSE);
+
+-- Código inicial de un solo uso para la primera cuenta técnica de Alcaldía.
+INSERT INTO codigo_acceso (codigo_acceso_id, codigo_unico, rol_id, usado, fecha_expiracion, usuario_id)
+VALUES (1, 'alcaldia', (SELECT rol_id FROM rol WHERE nombre = 'TECNICO_ALCALDIA'), FALSE, '2099-12-31 23:59:59', NULL);
+SELECT setval(pg_get_serial_sequence('codigo_acceso', 'codigo_acceso_id'), 2, FALSE);
