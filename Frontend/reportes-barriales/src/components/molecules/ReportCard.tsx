@@ -68,12 +68,15 @@ export function ReportCard({ report, onOpen, userId = null, onRequireAccount, on
             catch { setHistory([]); setError('No pudimos cargar el historial.') }
           }
         }}><Route size={15} aria-hidden="true" /> Seguimiento</button>
-        {userId && <button className="report-history-toggle" aria-expanded={bidOpen} onClick={() => { setBidOpen((open) => !open); setBidMessage('') }}><BriefcaseBusiness size={15} aria-hidden="true" /> Ofrecer reparación</button>}
+        <button className="report-history-toggle" aria-expanded={bidOpen} onClick={() => {
+          if (!userId) { onRequireAccount?.(); return }
+          setBidOpen((open) => !open); setBidMessage('')
+        }}><BriefcaseBusiness size={15} aria-hidden="true" /> Ofrecer reparación</button>
       </div>
       {bidOpen && <form className="bid-form" onSubmit={async (event) => {
         event.preventDefault(); setBusy(true); setError(''); setBidMessage('')
         try {
-          if (!cv) throw new Error('Adjunta tu CV en PDF.')
+          if (!cv) throw new Error('Adjunta tu CV en PDF o Word.')
           await api.submitBid(report.reporteId, Number(budget), cv)
           setBidMessage('Licitación enviada. La Alcaldía revisará tu presupuesto y CV.')
           setBidOpen(false)
@@ -82,7 +85,7 @@ export function ReportCard({ report, onOpen, userId = null, onRequireAccount, on
       }}>
         <strong>Presentar licitación para este problema</strong>
         <label>Presupuesto (Bs)<input type="number" min="1" step="0.01" required value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
-        <label>Currículum (PDF, máximo 5 MB)<input type="file" accept="application/pdf,.pdf" required onChange={(event) => setCv(event.target.files?.[0] ?? null)} /></label>
+        <label>Currículum (PDF o Word, máximo 5 MB)<input type="file" accept="application/pdf,.pdf,.doc,application/msword,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required onChange={(event) => setCv(event.target.files?.[0] ?? null)} /></label>
         <button type="submit" disabled={busy}>{busy ? 'Enviando…' : 'Enviar mi licitación'}</button>
       </form>}
       {bidMessage && <p className="report-card__success" role="status">{bidMessage}</p>}

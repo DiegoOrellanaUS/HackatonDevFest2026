@@ -121,7 +121,7 @@ export function ManagementPage({ reports, statuses, account, neighborhoods, onCh
       {bidError && <p className="management-feedback management-feedback--error" role="alert">{bidError}</p>}
       {bids.length === 0 ? <p className="membership-review__empty">Aún no hay propuestas de reparación.</p> : <ul className="membership-review__list">{bids.map((bid) => <li key={bid.licitacionId}>
         <span className="membership-review__person"><strong>{bid.tituloReporte}</strong><small>@{bid.username} · Bs {bid.presupuesto.toFixed(2)} · {bid.estado}</small></span>
-        <a href={api.cvUrl(bid.licitacionId)} target="_blank" rel="noreferrer">Ver CV (PDF)</a>
+        <a href={api.cvUrl(bid.licitacionId)} target="_blank" rel="noreferrer">Ver CV (PDF/Word)</a>
         <span className="membership-review__actions">{bid.estado === 'PENDIENTE' && <><button disabled={bidBusyId === bid.licitacionId} onClick={() => void resolveBid(bid.licitacionId, 'APROBAR')}>Aprobar</button><button className="membership-review__reject" disabled={bidBusyId === bid.licitacionId} onClick={() => void resolveBid(bid.licitacionId, 'RECHAZAR')}>Rechazar</button></>}{bid.estado === 'APROBADA' && <button disabled={bidBusyId === bid.licitacionId} onClick={() => void finishBid(bid.licitacionId)}>Marcar trabajo concluido</button>}</span>
       </li>)}</ul>}
     </section>}

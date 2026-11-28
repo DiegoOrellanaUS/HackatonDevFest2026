@@ -33,8 +33,15 @@ public sealed class LicitacionesController(ReportesBarrialesContext context, IWe
     {
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId)) return Unauthorized();
         if (presupuesto <= 0) return BadRequest("El presupuesto debe ser mayor a cero.");
-        if (cv is null || cv.Length == 0 || cv.Length > 5_000_000 || !Path.GetExtension(cv.FileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase) || cv.ContentType != "application/pdf")
-            return BadRequest("Adjunta tu CV en formato PDF (máximo 5 MB).");
+        var extension = cv is null ? string.Empty : Path.GetExtension(cv.FileName).ToLowerInvariant();
+        var allowedTypes = new Dictionary<string, string[]>
+        {
+            [".pdf"] = ["application/pdf"],
+            [".doc"] = ["application/msword", "application/octet-stream"],
+            [".docx"] = ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/octet-stream"]
+        };
+        if (cv is null || cv.Length == 0 || cv.Length > 5_000_000 || !allowedTypes.TryGetValue(extension, out var mimeTypes) || !mimeTypes.Contains(cv.ContentType, StringComparer.OrdinalIgnoreCase))
+            return BadRequest("Adjunta tu CV en PDF o Word (.doc, .docx), máximo 5 MB.");
         if (!await context.Reporte.AnyAsync(x => x.ReporteId == reporteId, ct)) return NotFound("El reporte no existe.");
         var currentState = await (from h in context.ReporteHistorialEstado
                                   join s in context.EstadoReporte on h.EstadoReporteId equals s.EstadoReporteId
@@ -46,7 +53,7 @@ public sealed class LicitacionesController(ReportesBarrialesContext context, IWe
 
         var folder = Path.Combine(environment.ContentRootPath, "App_Data", "cv");
         Directory.CreateDirectory(folder);
-        var fileName = $"{Guid.NewGuid():N}.pdf";
+        var fileName = $"{Guid.NewGuid():N}{extension}";
         await using (var stream = System.IO.File.Create(Path.Combine(folder, fileName))) await cv.CopyToAsync(stream, ct);
         var item = new Licitacion { ReporteId = reporteId, UsuarioId = usuarioId, Presupuesto = presupuesto,
             CvArchivo = fileName, Estado = "PENDIENTE", FechaCreacion = FechaUtc.Ahora };
@@ -123,6 +130,13 @@ public sealed class LicitacionesController(ReportesBarrialesContext context, IWe
         var name = await context.Licitacion.Where(x => x.LicitacionId == id).Select(x => x.CvArchivo).SingleOrDefaultAsync(ct);
         if (name is null) return NotFound();
         var path = Path.Combine(environment.ContentRootPath, "App_Data", "cv", name);
-        return System.IO.File.Exists(path) ? PhysicalFile(path, "application/pdf", "cv.pdf") : NotFound();
+        var extension = Path.GetExtension(name).ToLowerInvariant();
+        var contentType = extension switch
+        {
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            _ => "application/pdf"
+        };
+        return System.IO.File.Exists(path) ? PhysicalFile(path, contentType, $"cv{extension}") : NotFound();
     }
 }
